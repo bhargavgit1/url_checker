@@ -1,0 +1,5 @@
+Flask
+validators
+requests
+dnspython
+beautifulsoup4

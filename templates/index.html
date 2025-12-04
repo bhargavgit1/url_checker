@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>URL Safety Checker</title>
+
+    <style>
+        /* -------- BACKGROUND IMAGE -------- */
+        body {
+            margin: 0;
+            padding: 40px 20px;
+            font-family: 'Poppins', sans-serif;
+            background: url('https://images.unsplash.com/photo-1557683304-673a23048d34?auto=format&fit=crop&w=1950&q=80')
+                        no-repeat center center/cover;
+            color: white;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* -------- FLOATING SHAPES -------- */
+        .float {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.12);
+            box-shadow: 0 0 15px rgba(255,255,255,0.3);
+            animation: floatAnim 8s infinite ease-in-out;
+            backdrop-filter: blur(5px);
+        }
+
+        .float.one { width: 120px; height: 120px; top: 10%; left: 10%; animation-delay: 0s; }
+        .float.two { width: 80px; height: 80px; top: 70%; left: 70%; animation-delay: 2s; }
+        .float.three { width: 150px; height: 150px; top: 60%; left: 20%; animation-delay: 4s; }
+
+        @keyframes floatAnim {
+            0% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-25px) rotate(15deg); }
+            100% { transform: translateY(0px) rotate(0deg); }
+        }
+
+        /* -------- MAIN CARD -------- */
+        .floating-card {
+            max-width: 550px;
+            margin: auto;
+            padding: 25px;
+            border-radius: 20px;
+            background: rgba(0, 0, 0, 0.45);
+            backdrop-filter: blur(12px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.6);
+            transition: 0.3s ease;
+            position: relative;
+            z-index: 5;
+        }
+
+        .floating-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 14px 35px rgba(0,0,0,0.8);
+        }
+
+        h2 {
+            text-align: center;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+
+        /* -------- INPUT BOX -------- */
+        input {
+            width: 100%;
+            padding: 15px;
+            border-radius: 12px;
+            background: rgba(255,255,255,0.12);
+            border: none;
+            color: white;
+            font-size: 16px;
+            margin-bottom: 12px;
+            outline: none;
+            transition: 0.25s;
+        }
+
+        input:focus {
+            background: rgba(255,255,255,0.18);
+            box-shadow: 0 0 10px #33bbff;
+        }
+
+        /* -------- BUTTON -------- */
+        button {
+            width: 100%;
+            padding: 14px;
+            border-radius: 12px;
+            border: none;
+            background: linear-gradient(135deg, #007bff, #00e5ff);
+            color: white;
+            font-size: 17px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.4);
+            transition: 0.25s;
+        }
+
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.6);
+        }
+
+        /* -------- RESULTS & BADGES -------- */
+        .result-section {
+            margin-top: 20px;
+        }
+
+        .badge {
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-weight: bold;
+        }
+
+        .safe { background: #00c853; }
+        .warn { background: #ffb300; }
+        .danger { background: #d50000; }
+
+        ul { padding-left: 20px; }
+
+    </style>
+</head>
+<body>
+
+    <!-- FLOATING SHAPES -->
+    <div class="float one"></div>
+    <div class="float two"></div>
+    <div class="float three"></div>
+
+    <div class="floating-card">
+        <h2>🔍 URL Safety Checker</h2>
+
+        <form method="POST">
+            <input type="text" name="url" placeholder="Paste URL here..." required>
+            <button type="submit">Check URL</button>
+        </form>
+
+        {% if result %}
+        <div class="result-section">
+
+            {% if result.status == "invalid" %}
+                <p class="badge danger">{{ result.message }}</p>
+            {% else %}
+
+                <p><b>URL:</b> {{ result.url }}</p>
+                <p><b>SSL Status:</b> {{ result.ssl_status }}</p>
+
+                <p><b>Suspicious Patterns:</b></p>
+                <ul>
+                    {% for s in result.suspicious %}
+                        <li>{{ s }}</li>
+                    {% endfor %}
+                </ul>
+
+                <h3>VirusTotal Results</h3>
+                <ul>
+                    <li>Malicious: {{ result.vt_result.malicious }}</li>
+                    <li>Suspicious: {{ result.vt_result.suspicious }}</li>
+                    <li>Harmless: {{ result.vt_result.harmless }}</li>
+                </ul>
+
+                <h3>Final Verdict</h3>
+                {% if result.verdict == "SAFE" %}
+                    <span class="badge safe">{{ result.verdict }}</span>
+                {% elif result.verdict == "MILD RISK" %}
+                    <span class="badge warn">{{ result.verdict }}</span>
+                {% elif result.verdict == "RISKY" %}
+                    <span class="badge warn">{{ result.verdict }}</span>
+                {% else %}
+                    <span class="badge danger">{{ result.verdict }}</span>
+                {% endif %}
+
+                <h3>Personal Info Safety</h3>
+                {% if "NO" in result.personal_info %}
+                    <span class="badge danger">{{ result.personal_info }}</span>
+                {% else %}
+                    <span class="badge safe">{{ result.personal_info }}</span>
+                {% endif %}
+
+            {% endif %}
+        </div>
+        {% endif %}
+
+    </div>
+
+</body>
+</html>
