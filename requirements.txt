@@ -3,3 +3,4 @@ validators
 requests
 dnspython
 beautifulsoup4
+gunicorn
